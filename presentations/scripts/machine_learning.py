@@ -723,6 +723,16 @@ def _(LogisticRegression, np, pd, plt):
 
         fig, ax = plt.subplots()
         ax.scatter(X, y, color="black", alpha=0.7, label="Observed Data (0 or 1)")
+    
+        ax.set_yticks([0, 1])
+        ax.set_xlabel("Hours studied")
+        ax.set_ylabel("Passed exam")
+        ax.set_title("Hours studied vs. passed exam")
+    
+        plt.show()
+
+        fig, ax = plt.subplots()
+        ax.scatter(X, y, color="black", alpha=0.7, label="Observed Data (0 or 1)")
         ax.plot(df['hours_studied'], [prediction[1] for prediction in probability_predictions], color="#2563eb", linewidth=2)
 
         ax.set_xlabel("Hours studied")
@@ -745,6 +755,86 @@ def _(LogisticRegression, np, pd, plt):
 
 
         plt.show()
+
+    _()
+    return
+
+
+@app.cell
+def _():
+    import re
+
+    return (re,)
+
+
+@app.cell
+def _(re):
+    def _():
+        input_text = "The expected interest is 12%."
+    
+        pattern = r"interest"
+
+        contains_interest = bool(re.search(pattern, input_text))
+
+        print(contains_interest)
+
+    _()
+    return
+
+
+@app.cell
+def _(re):
+    def _():
+        input_text = "Interest is expected to be 12%."
+    
+        pattern = r"interest"
+    
+        contains_interest = bool(re.search(pattern, input_text, re.IGNORECASE))
+    
+        print(contains_interest)
+
+    _()
+    return
+
+
+@app.cell
+def _(re):
+    def _():
+        input_text = "This movie is interesting."
+    
+        pattern = r"\binterest\b"
+    
+        contains_interest = bool(re.search(pattern, input_text, re.IGNORECASE))
+    
+        print(contains_interest)
+    _()
+    return
+
+
+@app.cell
+def _(re):
+    def _():
+    
+        input_text = "Interest is expected to be 12%."
+    
+        pattern = r"[0-9]+%"
+    
+        contains_percentage = print(bool(re.findall(pattern, input_text, re.IGNORECASE)))
+
+    _()
+    return
+
+
+@app.cell
+def _(re):
+    def _():
+        input_text = "Interest is expected to be 12%."
+    
+        pattern = r"[0-9]+%"
+    
+        listed_percentages = re.findall(pattern, input_text, re.IGNORECASE)
+
+        print(listed_percentages)
 
     _()
     return
