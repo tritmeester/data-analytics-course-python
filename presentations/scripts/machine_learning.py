@@ -4,12 +4,11 @@ __generated_with = "0.25.0"
 app = marimo.App(width="medium")
 
 
-app._unparsable_cell(
-    r"""
-     import marimo as mo
-    """,
-    name="_"
-)
+@app.cell
+def _():
+    import marimo as mo
+
+    return
 
 
 @app.cell
@@ -20,18 +19,20 @@ def _():
     import numpy as np
     import math
 
-    from sklearn.linear_model import LinearRegression, QuantileRegressor, LogisticRegressionCV
+    from sklearn.linear_model import LinearRegression, QuantileRegressor, LogisticRegressionCV, LassoCV
     from sklearn.model_selection import train_test_split
     from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
 
     sns.set_theme(style="darkgrid")
     return (
+        LassoCV,
         LinearRegression,
         QuantileRegressor,
         RandomForestRegressor,
         np,
         pd,
         plt,
+        train_test_split,
     )
 
 
@@ -723,12 +724,12 @@ def _(LogisticRegression, np, pd, plt):
 
         fig, ax = plt.subplots()
         ax.scatter(X, y, color="black", alpha=0.7, label="Observed Data (0 or 1)")
-    
+
         ax.set_yticks([0, 1])
         ax.set_xlabel("Hours studied")
         ax.set_ylabel("Passed exam")
         ax.set_title("Hours studied vs. passed exam")
-    
+
         plt.show()
 
         fig, ax = plt.subplots()
@@ -771,7 +772,7 @@ def _():
 def _(re):
     def _():
         input_text = "The expected interest is 12%."
-    
+
         pattern = r"interest"
 
         contains_interest = bool(re.search(pattern, input_text))
@@ -786,11 +787,11 @@ def _(re):
 def _(re):
     def _():
         input_text = "Interest is expected to be 12%."
-    
+
         pattern = r"interest"
-    
+
         contains_interest = bool(re.search(pattern, input_text, re.IGNORECASE))
-    
+
         print(contains_interest)
 
     _()
@@ -801,11 +802,11 @@ def _(re):
 def _(re):
     def _():
         input_text = "This movie is interesting."
-    
+
         pattern = r"\binterest\b"
-    
+
         contains_interest = bool(re.search(pattern, input_text, re.IGNORECASE))
-    
+
         print(contains_interest)
     _()
     return
@@ -814,11 +815,11 @@ def _(re):
 @app.cell
 def _(re):
     def _():
-    
+
         input_text = "Interest is expected to be 12%."
-    
+
         pattern = r"[0-9]+%"
-    
+
         contains_percentage = print(bool(re.findall(pattern, input_text, re.IGNORECASE)))
 
     _()
@@ -829,13 +830,205 @@ def _(re):
 def _(re):
     def _():
         input_text = "Interest is expected to be 12%."
-    
+
         pattern = r"[0-9]+%"
-    
+
         listed_percentages = re.findall(pattern, input_text, re.IGNORECASE)
 
         print(listed_percentages)
 
+    _()
+    return
+
+
+@app.cell
+def _():
+    from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer
+
+    return CountVectorizer, TfidfVectorizer
+
+
+@app.cell
+def _(CountVectorizer, pd):
+    def _():
+        train_X = pd.DataFrame({'feature_1': ['Hello world', 'Hello Hello']})
+
+        print(f"Train_X: \n\n{train_X}\n")
+
+        vectorizer = CountVectorizer()
+
+        vectorizer.fit(train_X['feature_1'])
+
+        df_counts = pd.DataFrame(
+        vectorizer.transform(train_X['feature_1']).toarray(), 
+        columns=vectorizer.get_feature_names_out()
+    )
+        print(df_counts)
+    _()
+    return
+
+
+@app.cell
+def _(pd):
+    reviews_df = pd.read_csv("data/imdb_reviews_small.csv", compression="zip").drop(columns = ['dataset', 'label'])
+    return (reviews_df,)
+
+
+@app.cell
+def _(reviews_df):
+    print(reviews_df)
+    return
+
+
+@app.cell
+def _(reviews_df, train_test_split):
+    reviews_df_train, reviews_df_test = train_test_split(reviews_df, test_size = 0.2)
+    return reviews_df_test, reviews_df_train
+
+
+@app.cell
+def _(CountVectorizer, pd, reviews_df_train):
+    def _():   
+        vectorizer = CountVectorizer()
+
+        vectorizer.fit(reviews_df_train['content'])
+
+        df_counts = pd.DataFrame(
+        vectorizer.transform(reviews_df_train['content']).toarray(), 
+        columns=vectorizer.get_feature_names_out()
+    )
+        print(df_counts)
+    _()
+    return
+
+
+@app.cell
+def _(CountVectorizer, pd, reviews_df_train):
+    def _():   
+        vectorizer = CountVectorizer(lowercase=True, stop_words="english", min_df=25)
+
+        vectorizer.fit(reviews_df_train['content'])
+
+        df_counts = pd.DataFrame(
+        vectorizer.transform(reviews_df_train['content']).toarray(), 
+        columns=vectorizer.get_feature_names_out()
+    )
+        print(df_counts)
+    _()
+    return
+
+
+@app.cell
+def _(CountVectorizer, pd, reviews_df_train):
+    def _():   
+        vectorizer = CountVectorizer(lowercase=True, stop_words="english", min_df=0.05)
+
+        vectorizer.fit(reviews_df_train['content'])
+
+        df_counts = pd.DataFrame(
+        vectorizer.transform(reviews_df_train['content']).toarray(), 
+        columns=vectorizer.get_feature_names_out()
+    )
+        print(df_counts)
+    _()
+    return
+
+
+@app.cell
+def _(
+    CountVectorizer,
+    LassoCV,
+    Pipeline,
+    pd,
+    r2_score,
+    reviews_df_test,
+    reviews_df_train,
+):
+    def _():   
+        vectorizer = CountVectorizer(lowercase=True, stop_words="english", min_df=0.05)
+        model = LassoCV()
+
+        pipeline = Pipeline(
+            steps=[
+                ("vectorizer", vectorizer),
+                ("model", model),
+            ]
+        )
+
+        pipeline.fit(reviews_df_train['content'], reviews_df_train['rating'])
+        vote_predictions = pipeline.predict(reviews_df_test['content'])
+
+        print(r2_score(reviews_df_test['rating'], vote_predictions))
+
+
+        print(pd.DataFrame({
+            "feature": pipeline.named_steps["vectorizer"].get_feature_names_out(),
+            "coefficient": pipeline.named_steps["model"].coef_,
+        }).sort_values(by="coefficient", ascending=False))
+    _()
+    return
+
+
+@app.cell
+def _(TfidfVectorizer, pd):
+    def _():
+        train_X = pd.DataFrame({'feature_1': ['Hello world', 'Hello Hello']})
+
+        print(f"Train_X: \n\n{train_X}\n")
+
+        vectorizer = TfidfVectorizer()
+
+        vectorizer.fit(train_X['feature_1'])
+
+        df_counts = pd.DataFrame(
+        vectorizer.transform(train_X['feature_1']).toarray(), 
+        columns=vectorizer.get_feature_names_out()
+    )
+        print(df_counts)
+    _()
+    return
+
+
+@app.cell
+def _(TfidfVectorizer, pd, reviews_df_train):
+    def _():   
+        vectorizer = TfidfVectorizer(lowercase=True, stop_words="english", min_df=0.05)
+
+        vectorizer.fit(reviews_df_train['content'])
+
+        df_counts = pd.DataFrame(
+        vectorizer.transform(reviews_df_train['content']).toarray(), 
+        columns=vectorizer.get_feature_names_out()
+    )
+        print(df_counts)
+    _()
+    return
+
+
+@app.cell
+def _(
+    LassoCV,
+    Pipeline,
+    TfidfVectorizer,
+    r2_score,
+    reviews_df_test,
+    reviews_df_train,
+):
+    def _():   
+        vectorizer = TfidfVectorizer(lowercase=True, stop_words="english", min_df=0.05)
+        model = LassoCV()
+
+        pipeline = Pipeline(
+            steps=[
+                ("vectorizer", vectorizer),
+                ("model", model),
+            ]
+        )
+
+        pipeline.fit(reviews_df_train['content'], reviews_df_train['rating'])
+        vote_predictions = pipeline.predict(reviews_df_test['content'])
+
+        print(r2_score(reviews_df_test['rating'], vote_predictions))
     _()
     return
 
