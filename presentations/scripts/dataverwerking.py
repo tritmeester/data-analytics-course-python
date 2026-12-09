@@ -479,10 +479,16 @@ def _(revenue_data):
 
 @app.cell
 def _(revenue_data):
+    revenue_data.groupby('country')['revenue'].transform('sum')
+    return
+
+
+@app.cell
+def _(revenue_data):
     print(
         revenue_data
             .assign(rank_in_country = lambda df: df.groupby('country')['revenue']
-            .transform('rank'))
+                                                    .transform('rank'))
     )
     return
 
@@ -567,7 +573,7 @@ def _(yearly_data):
     pivoted_data = (yearly_data.explode(['year', 'revenue'])
                     .pivot(index = ['country'], columns=['year'], values='revenue')
                     .reset_index()
-                    #.rename_axis(None, axis=1)
+                    .rename_axis(None, axis=1)
                    )
 
     print(pivoted_data)
@@ -630,18 +636,6 @@ def _(pd):
 @app.cell
 def _(pd):
     pd.Series([True, False, None], dtype=pd.BooleanDtype())
-    return
-
-
-@app.cell
-def _(pd):
-    revenue_data_na = pd.DataFrame({
-        'country' : pd.Series(['Netherlands', pd.NA, 'Netherlands', 'Belgium'], dtype = pd.StringDtype()), 
-        'city': pd.Series(['Amsterdam', 'Brussels', pd.NA, 'Leuven'], dtype = str ), 
-        'revenue': pd.Series([12.1, 9.2, 13.1, 8.5], dtype = float)
-    })
-
-    print(revenue_data_na)
     return
 
 
